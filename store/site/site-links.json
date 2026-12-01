@@ -1,0 +1,43 @@
+{
+  "_note": "Links used only by the GitHub Pages site. Next-step links live here (one place); build-site.mjs appends ?from=<from>.",
+  "chromeStoreUrl": "https://chromewebstore.google.com/detail/sm-clean-view/liadfegfkenpoojbgagkllfehacogeco",
+  "from": "cleanview",
+  "links": [
+    {
+      "key": "learn",
+      "url": "https://learn.seekmall.net/ai",
+      "en": [
+        "Learn AI",
+        "Short practical courses on using AI at work."
+      ],
+      "zh": [
+        "学 AI",
+        "实用的 AI 入门课程，学会在工作里用 AI。"
+      ]
+    },
+    {
+      "key": "kai",
+      "url": "https://aia.seekmall.tech/",
+      "en": [
+        "Use Kai",
+        "Kai, SeekMall's AI assistant for everyday work."
+      ],
+      "zh": [
+        "用 Kai",
+        "SeekMall 的 AI 助理 Kai，帮你处理日常工作。"
+      ]
+    },
+    {
+      "key": "consult",
+      "url": "https://consult.seekmall.tech/",
+      "en": [
+        "AI for your business",
+        "We build custom AI systems for companies."
+      ],
+      "zh": [
+        "企业定制",
+        "为企业定制 AI 驱动的业务系统。"
+      ]
+    }
+  ]
+}
