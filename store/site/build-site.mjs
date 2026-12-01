@@ -5,6 +5,8 @@ import path from 'node:path';
 const out = path.resolve(process.argv[2] || 'build/site');
 const release = JSON.parse(await readFile('sm/release.json', 'utf8'));
 const mark = (await readFile('sm/brand/mark.svg', 'utf8')).trim();
+const next = JSON.parse(await readFile('store/site/site-links.json', 'utf8'));
+const nextUrl = u => { const x = new URL(u); x.searchParams.set('from', next.from); return x.href; };
 await mkdir(path.join(out, 'img'), { recursive: true });
 for (const name of ['icon-128.png', 'screenshot-1-en.png', 'screenshot-2-en.png', 'screenshot-3-en.png', 'screenshot-4-en.png', 'screenshot-5-en.png', 'screenshot-1-zh.png', 'screenshot-2-zh.png', 'screenshot-3-zh.png', 'screenshot-4-zh.png', 'screenshot-5-zh.png']) await copyFile(path.join('store/assets', name), path.join(out, 'img', name));
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -65,18 +67,19 @@ const sponsor = {
     en: ['Support the project', 'SM Clean View is free and collects nothing. If it helps you, you can support its development.', 'Sponsor'],
     zh: ['支持这个项目', 'SM 净览免费且不收集任何信息。如果它对你有帮助，欢迎支持后续开发。', '赞助'],
 };
+const nextSteps = lang => `<h2>${lang === 'zh' ? '下一步' : 'Next steps'}</h2><div class="grid">${next.links.map(l => `<div class="card"><h3><a href="${nextUrl(l.url)}">${l[lang][0]}</a></h3><p>${l[lang][1]}</p></div>`).join('')}</div>`;
 const extras = lang => `<h2>${business[lang][0]}</h2><div class="card"><p>${business[lang][1]}</p><p style="margin-top:12px"><a class="btn" href="mailto:${release.supportContact}?subject=SM%20Clean%20View%20for%20organisations">${business[lang][2]}</a></p></div>` +
     (release.sponsorUrl ? `<h2>${sponsor[lang][0]}</h2><div class="card"><p>${sponsor[lang][1]}</p><p style="margin-top:12px"><a class="btn alt" href="${release.sponsorUrl}">${sponsor[lang][2]}</a></p></div>` : '');
 const section = (lang, h1, lead, featuresTitle, shotsTitle, installTitle, install) => `<section id="${lang}" lang="${lang === 'zh' ? 'zh-CN' : 'en'}"><div class="hero"><h1>${h1}</h1><p>${lead}</p>
-<a class="btn" href="${release.source}/releases">${lang === 'zh' ? '下载最新版本' : 'Download the latest release'}</a><a class="btn alt" href="privacy.html${lang === 'zh' ? '#zh' : '#en'}">${lang === 'zh' ? '隐私政策' : 'Privacy policy'}</a></div>
+<a class="btn" href="${next.chromeStoreUrl}">${lang === 'zh' ? '从 Chrome 应用商店安装' : 'Add to Chrome'}</a><a class="btn alt" href="privacy.html${lang === 'zh' ? '#zh' : '#en'}">${lang === 'zh' ? '隐私政策' : 'Privacy policy'}</a></div>
 <h2>${featuresTitle}</h2><div class="grid">${features[lang].map(([t, d]) => `<div class="card"><h3>${t}</h3><p>${d}</p></div>`).join('')}</div>
 <h2>${shotsTitle}</h2><div class="shots">${[1, 2, 3, 4, 5].map(i => `<img loading="lazy" src="img/screenshot-${i}-${lang}.png" alt="">`).join('')}</div>
-<h2>${installTitle}</h2>${install}${extras(lang)}</section>`;
+<h2>${installTitle}</h2>${install}${extras(lang)}${nextSteps(lang)}</section>`;
 const index = head('SM Clean View · SM 净览', 'Block ads and trackers, pause any site in one tap, and undo any setting change. Based on uBlock Origin Lite.') + `<main>
 ${section('en', 'Block ads and trackers. Pause any site in one tap.', 'SM Clean View is a light ad and tracker blocker for Chrome and Edge, based on uBlock Origin Lite, with simple controls for when a page needs a hand.', 'Features', 'Screenshots', 'Install',
-    `<p>Store listings for Chrome and Edge are being prepared. Until then: download the latest <code>sm-ad-filter-…-chromium.zip</code> from <a href="${release.source}/releases">Releases</a>, unzip it to a folder that is not synced (not OneDrive), open <code>chrome://extensions</code> or <code>edge://extensions</code>, turn on Developer mode, and choose "Load unpacked".</p><p class="note">Browser pages and extension stores can't be filtered by any extension. Some video sites deliver ads inside the video stream; those can't always be removed.</p>`)}
+    `<p>Chrome: install from the <a href="${next.chromeStoreUrl}">Chrome Web Store</a>. It also works in Edge: open the same page in Edge and allow extensions from other stores. An Edge Add-ons listing is being prepared.</p><p>Without the store: download the latest <code>sm-ad-filter-…-chromium.zip</code> from <a href="${release.source}/releases">Releases</a>, unzip it to a folder that is not synced (not OneDrive), open <code>chrome://extensions</code> or <code>edge://extensions</code>, turn on Developer mode, and choose "Load unpacked".</p><p class="note">Browser pages and extension stores can't be filtered by any extension. Some video sites deliver ads inside the video stream; those can't always be removed.</p>`)}
 ${section('zh', '拦截广告与跟踪，一键暂停任何网站。', 'SM 净览是基于 uBlock Origin Lite 的轻量广告与跟踪拦截扩展，支持 Chrome 和 Edge，并在网页需要帮忙时给你简单直接的控制。', '功能', '截图', '安装',
-    `<p>Chrome 和 Edge 商店版本正在准备中。在此之前：从 <a href="${release.source}/releases">Releases</a> 下载最新的 <code>sm-ad-filter-…-chromium.zip</code>，解压到不同步的本地文件夹（不要放在 OneDrive），打开 <code>chrome://extensions</code> 或 <code>edge://extensions</code>，开启"开发者模式"，点"加载已解压的扩展程序"。</p><p class="note">浏览器内部页面和扩展商店，任何扩展都无法过滤。部分视频网站把广告和视频一起播放，这类广告不一定能去掉。</p>`)}
+    `<p>Chrome：从 <a href="${next.chromeStoreUrl}">Chrome 应用商店</a>安装。Edge 也能用：在 Edge 里打开同一个页面，允许安装来自其他商店的扩展。Edge 加载项商店版本正在准备中。</p><p>不用商店时：从 <a href="${release.source}/releases">Releases</a> 下载最新的 <code>sm-ad-filter-…-chromium.zip</code>，解压到不同步的本地文件夹（不要放在 OneDrive），打开 <code>chrome://extensions</code> 或 <code>edge://extensions</code>，开启"开发者模式"，点"加载已解压的扩展程序"。</p><p class="note">浏览器内部页面和扩展商店，任何扩展都无法过滤。部分视频网站把广告和视频一起播放，这类广告不一定能去掉。</p>`)}
 </main>` + foot;
 const privacy = head('Privacy policy · 隐私政策 · SM Clean View', 'SM Clean View collects nothing. Privacy policy in Chinese and English.') + `<main><article class="policy">${policyHtml}</article></main>` + foot;
 if (/\{\{/.test(index + privacy)) throw new Error('unfilled placeholder');

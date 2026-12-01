@@ -17,6 +17,7 @@ jobs:
         with:
           node-version: '24'
       - run: node --test sm/welcome.test.mjs sm/worker.test.mjs sm/updates.test.mjs sm/perf-stats.test.mjs
+      - run: npm ci --prefix sm/build-tools --no-audit --no-fund
       - run: node sm/build.mjs
       - run: node sm/verify.mjs
       - run: npm install --prefix build/qa --no-audit --no-fund playwright@1.64.1
@@ -24,6 +25,9 @@ jobs:
         env:
           PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/build/qa/browsers
       - run: node sm/browser-test.mjs
+        env:
+          # Chromium on Linux takes its UI language from LANGUAGE, not --lang; the suite checks the Chinese UI.
+          LANGUAGE: zh_CN
       - uses: actions/upload-artifact@v4
         if: always()
         with:

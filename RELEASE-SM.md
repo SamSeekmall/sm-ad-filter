@@ -1,5 +1,7 @@
 # 未发布
 
+- 网站（gh-pages）：安装按钮改为 Chrome 应用商店（0.4.9 已于 2026-11-09 上架），新增“下一步”链接（学 AI / 用 Kai / 企业定制，带 ?from=cleanview），链接集中在 `store/site/site-links.json`。扩展包不变。
+
 - 支持邮箱改为 support@seekmall.ph（Google 群组，转发到 sam@seekmall.ph）。网站和隐私政策页已随 gh-pages 更新；扩展内反馈页、隐私政策副本在下一个版本生效。
 
 # 0.4.9 商店版准备
