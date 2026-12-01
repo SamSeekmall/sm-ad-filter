@@ -25,6 +25,9 @@ jobs:
         env:
           PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/build/qa/browsers
       - run: node sm/browser-test.mjs
+        env:
+          # Chromium on Linux takes its UI language from LANGUAGE, not --lang; the suite checks the Chinese UI.
+          LANGUAGE: zh_CN
       - uses: actions/upload-artifact@v4
         if: always()
         with:
