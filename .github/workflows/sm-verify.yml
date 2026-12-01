@@ -17,6 +17,7 @@ jobs:
         with:
           node-version: '24'
       - run: node --test sm/welcome.test.mjs sm/worker.test.mjs sm/updates.test.mjs sm/perf-stats.test.mjs
+      - run: npm ci --prefix sm/build-tools --no-audit --no-fund
       - run: node sm/build.mjs
       - run: node sm/verify.mjs
       - run: npm install --prefix build/qa --no-audit --no-fund playwright@1.64.1
