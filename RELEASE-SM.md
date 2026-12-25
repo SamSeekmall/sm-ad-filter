@@ -7,7 +7,7 @@
 - 反馈页新增“用邮件发送”，用你自己的邮件程序打开报告；支持邮箱改为 support@seekmall.ph。
 - 控制中心新增下一步链接（学 AI / 用 Kai / 企业定制，带 `?from=cleanview`），与网站共用 `store/site/site-links.json`。隐私政策已说明。
 - 修正：0.4.8 的主机名检查因正则写错而没有在 Chrome 里生效，现在生效；删掉“正式商店渠道尚未上线”的过时说明。
-- 工具：`sm/live-audit.mjs` 对比真实网站开关扩展的差别（GitHub Actions 运行）；`sm-package.yml` 在 Windows 上跑全部发布门禁并生成草稿 Release。
+- 工具：`sm/live-audit.mjs` 对比真实网站开关扩展的差别（GitHub Actions 运行）；`sm-package.yml` 在 Windows 上跑全部发布门禁并生成安装包和商店包。
 - 权限没有变化。
 
 回退：保留 0.4.9 安装包及其 SHA-256；0.5.0 没有新增本机存储键。在 0.5.0 里开启的“Stevo's AI Blocklist”在 0.4.9 里不存在，回退后会被忽略。

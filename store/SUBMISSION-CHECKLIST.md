@@ -21,7 +21,7 @@
 
 ### 更新 0.5.0
 
-1. 从 https://github.com/SamSeekmall/sm-ad-filter/releases/tag/v0.5.0 下载 `sm-ad-filter-0.5.0-store.zip`（不要解压）。
+1. 准备好 `sm-ad-filter-0.5.0-store.zip`（不要解压）。
 2. 开发者控制台打开 SM Clean View → 软件包 → 上传新软件包。
 3. 商品详情：英文和中文的说明分别换成 `listing-en.md`、`listing-zh_CN.md` 的新正文，截图换成 `assets/` 里的新图。这一步可以以后再做，不影响更新。
 4. 隐私权规范不用改：权限和数据使用与 0.4.9 相同。
@@ -29,7 +29,7 @@
 
 ### 每个版本的步骤
 
-1. 改 `sm/release.json` 的版本号，把提交推到 `release/<版本号>` 分支。`sm-package.yml` 会在 Windows 上完成下面 2 到 4 步，并生成 GitHub 发布草稿。
+1. 改 `sm/release.json` 的版本号，把提交推到 `release/<版本号>` 分支。`sm-package.yml` 会在 Windows 上完成下面 2 到 4 步，并把安装包、商店包和校验值放进该次运行的 Artifacts。GitHub Release 由你手动发布。
 2. 干净 LF 克隆中运行 `node sm/build.mjs --store`，生成 `build/sm-ad-filter-store`（不含内部测试与发布笔记，只带隐私政策）。
 3. 对商店包跑同样的门禁：浏览器测试（Chromium、Edge）、原生弹窗、英文界面检查、`verify`。
 4. 把 `build/sm-ad-filter-store` 的内容打成 zip（`manifest.json` 在 zip 根目录）。
