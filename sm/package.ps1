@@ -12,7 +12,7 @@ try {
     if (git status --porcelain) { throw 'Commit source and QA records before packaging.' }
     $version = Get-Content sm/release.json -Raw -Encoding UTF8 | ConvertFrom-Json
     $commit = (git rev-parse HEAD).Trim()
-    foreach ($test in @('worker','updates','welcome','perf-stats')) {
+    foreach ($test in @('worker','updates','welcome','perf-stats','site-rules')) {
         node --test "sm/$test.test.mjs"
         if ($LASTEXITCODE -ne 0) { throw "Logic tests failed: $test" }
     }

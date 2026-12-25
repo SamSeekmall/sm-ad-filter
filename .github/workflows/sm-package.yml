@@ -1,0 +1,69 @@
+name: SM release package
+# Runs the release gates of sm/package.ps1 on Windows (Chromium and Edge), repeats them for the store package,
+# and puts both zips on a DRAFT GitHub release. Publishing the draft and uploading to a store stay manual.
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}\build\qa\browsers
+      SM_REQUIRE_PINNED_ESBUILD: '1'
+    steps:
+      # The build must come from LF files, as in the documented clean clone.
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --prefix sm/build-tools --no-audit --no-fund
+      - run: npm install --prefix build/qa --no-audit --no-fund playwright@1.64.1
+      - run: node build/qa/node_modules/playwright/cli.js install chromium
+      - run: node sm/build.mjs
+      - name: Browser suites, install package
+        shell: pwsh
+        run: |
+          foreach ($channel in 'chromium','msedge') {
+            $env:SM_BROWSER_CHANNEL = $channel
+            node sm/browser-test.mjs; if ($LASTEXITCODE) { throw "browser suite: $channel" }
+            node sm/popup-native-test.mjs; if ($LASTEXITCODE) { throw "native popup: $channel" }
+          }
+          Remove-Item Env:SM_BROWSER_CHANNEL
+          node sm/performance-test.mjs; if ($LASTEXITCODE) { throw 'performance' }
+          node sm/i18n-test.mjs; if ($LASTEXITCODE) { throw 'English interface' }
+      - name: Package with the release gates
+        shell: powershell
+        run: .\sm\package.ps1 -OutputDirectory "$env:RUNNER_TEMP\release" -PreviousVersion '0.4.9 / 4f054b2' -PerformanceWaiver 'Shared CI machine: popup latency is calibrated for the reference device only. The popup script and markup are unchanged since 0.4.9.'
+      - name: Store package, same suites
+        shell: pwsh
+        run: |
+          node sm/build.mjs --store; if ($LASTEXITCODE) { throw 'store build' }
+          Remove-Item -Recurse build/sm-ad-filter
+          Copy-Item -Recurse build/sm-ad-filter-store build/sm-ad-filter
+          node sm/verify.mjs; if ($LASTEXITCODE) { throw 'store verify' }
+          foreach ($channel in 'chromium','msedge') {
+            $env:SM_BROWSER_CHANNEL = $channel
+            node sm/browser-test.mjs; if ($LASTEXITCODE) { throw "store browser suite: $channel" }
+            node sm/popup-native-test.mjs; if ($LASTEXITCODE) { throw "store native popup: $channel" }
+          }
+          $version = (Get-Content sm/release.json -Raw | ConvertFrom-Json).productVersion
+          $zip = "$env:RUNNER_TEMP\release\sm-ad-filter-$version-store.zip"
+          Push-Location build/sm-ad-filter-store
+          & "$env:SystemRoot\System32\tar.exe" -a -c -f $zip @(Get-ChildItem -Name); if ($LASTEXITCODE) { throw 'zip' }
+          Pop-Location
+          Push-Location "$env:RUNNER_TEMP\release"
+          Get-ChildItem *.zip | ForEach-Object { "$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLower())  $($_.Name)" } | Set-Content -Encoding ascii SHA256SUMS.txt
+          Get-Content SHA256SUMS.txt
+          Pop-Location
+      - name: Draft release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $files = Get-ChildItem "$env:RUNNER_TEMP\release" | Where-Object { $_.Name -match '\.zip$|^SHA256SUMS\.txt$|^RELEASE-RECEIPT\.json$' } | ForEach-Object FullName
+          gh release create $env:GITHUB_REF_NAME @files --draft --verify-tag --title "SM Clean View $env:GITHUB_REF_NAME" --notes 'Draft: checks passed, notes to be written before publishing.'
+          if ($LASTEXITCODE) { throw 'release' }

@@ -1,8 +1,16 @@
-# 未发布
+# 0.5.0 规则大更新、更多开关、真实网站修复
 
-- 网站（gh-pages）：安装按钮改为 Chrome 应用商店（0.4.9 已于 2026-11-09 上架），新增“下一步”链接（学 AI / 用 Kai / 企业定制，带 ?from=cleanview），链接集中在 `store/site/site-links.json`。扩展包不变。
+- 过滤引擎和内置规则由 2026.1012.1545 升到 2026.1223.54（约十周的上游更新，含元素选择器安全修复）。最低 Chrome 版本随上游由 122 升到 128。
+- 规则页新增两个开关，默认都关闭：“隐藏 Cookie 提示”（EasyList/uBO Cookie Notices）、“隐藏 AI 内容”（EasyList AI Widgets 与 Stevo's AI Blocklist）。
+- “自动拒绝 Cookie 提示”新增 Didomi、CookieYes、Complianz；“拒绝并订阅／付费”一类按钮不会点。
+- SM 自有网站规则（`sm/site-rules.json`，只能隐藏元素）：清掉 Spot.ph、纽约邮报、Inquirer、马尼拉时报、ESPN、网易、新浪、汽车之家残留的广告标签和空白广告位。构建时并入 EasyList 的分站规则，因此过滤模式、暂停和关闭都对它们有效。
+- 反馈页新增“用邮件发送”，用你自己的邮件程序打开报告；支持邮箱改为 support@seekmall.ph。
+- 控制中心新增下一步链接（学 AI / 用 Kai / 企业定制，带 `?from=cleanview`），与网站共用 `store/site/site-links.json`。隐私政策已说明。
+- 修正：0.4.8 的主机名检查因正则写错而没有在 Chrome 里生效，现在生效；删掉“正式商店渠道尚未上线”的过时说明。
+- 工具：`sm/live-audit.mjs` 对比真实网站开关扩展的差别（GitHub Actions 运行）；`sm-package.yml` 在 Windows 上跑全部发布门禁并生成草稿 Release。
+- 权限没有变化。
 
-- 支持邮箱改为 support@seekmall.ph（Google 群组，转发到 sam@seekmall.ph）。网站和隐私政策页已随 gh-pages 更新；扩展内反馈页、隐私政策副本在下一个版本生效。
+回退：保留 0.4.9 安装包及其 SHA-256；0.5.0 没有新增本机存储键。在 0.5.0 里开启的“Stevo's AI Blocklist”在 0.4.9 里不存在，回退后会被忽略。
 
 # 0.4.9 商店版准备
 

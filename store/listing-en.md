@@ -35,7 +35,9 @@ EVERYTHING CAN BE UNDONE
 
 MORE
 • Reduce annoyances: filter overlays, notification prompts and social widgets.
-• Optional automatic rejection of OneTrust and Cookiebot cookie banners. It only ever clicks "Reject all".
+• Hide cookie notices, or have the standard OneTrust, Cookiebot, Didomi, CookieYes and Complianz ones rejected for you. It only ever clicks "Reject".
+• Hide AI content: assistant buttons, AI summaries and similar widgets.
+• All of these are optional and off by default.
 • English and Chinese interface.
 
 PRIVACY

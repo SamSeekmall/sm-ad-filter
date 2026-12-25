@@ -48,13 +48,13 @@ const features = {
         ['One-tap site controls', 'Off, Light, Standard or Strong per site. Pause a site for 10 minutes, an hour or until the browser closes.'],
         ['Fix broken pages step by step', 'Pause, check the page, lower one level for that site only, or create a feedback report.'],
         ['Everything can be undone', 'The last 10 setting changes are kept. Imports are previewed and roll back on failure.'],
-        ['Fewer annoyances', 'Optional rules for overlays, notification prompts and social widgets, and automatic "Reject all" on OneTrust and Cookiebot banners.'],
+        ['Fewer annoyances', 'Optional switches for overlays, notification prompts, social widgets, cookie notices and AI content, and automatic "Reject" on common cookie banners.'],
         ['Collects nothing', 'No analytics, no telemetry, no SeekMall servers. Settings stay in your browser.']],
     zh: [['拦截广告与跟踪', '使用 uBlock Origin Lite 引擎和 EasyList、EasyPrivacy、uBlock 规则及恶意网站列表，由浏览器完成过滤，占用很少。'],
         ['网站一键控制', '每个网站可选不过滤、轻度、标准、强力；可暂停 10 分钟、1 小时或到关闭浏览器。'],
         ['分步修复异常网页', '暂停、查看网页、只把这个网站降一档，或生成反馈报告。'],
         ['每次修改都能撤销', '保留最近 10 次设置修改；导入先预览，失败自动回退。'],
-        ['减少骚扰', '可选过滤浮层、通知请求和社交挂件，可自动点击 OneTrust、Cookiebot 弹窗的"拒绝全部"。'],
+        ['减少骚扰', '可选过滤浮层、通知请求、社交挂件、Cookie 提示和 AI 内容，可自动点击常见 Cookie 弹窗的"拒绝"。'],
         ['不收集任何信息', '没有统计、没有遥测、没有 SeekMall 服务器，设置只保存在你的浏览器里。']],
 };
 // Business offer: deployment help and support built on the extension's existing enterprise policy support

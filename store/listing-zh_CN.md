@@ -35,7 +35,9 @@ SM 净览拦截你浏览的网站上的广告和跟踪，并在网页需要帮�
 
 更多
 • 减少骚扰：过滤浮层、通知请求和社交挂件。
-• 可选自动拒绝 OneTrust、Cookiebot 的 Cookie 弹窗，只会点"拒绝全部"。
+• 隐藏 Cookie 提示，或自动拒绝 OneTrust、Cookiebot、Didomi、CookieYes、Complianz 的标准提示，只点"拒绝"。
+• 隐藏 AI 内容：AI 助手按钮、AI 摘要和同类挂件。
+• 以上都是可选项，默认关闭。
 • 中文和英文界面。
 
 隐私

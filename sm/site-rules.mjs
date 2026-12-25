@@ -11,6 +11,8 @@ export function mergeSiteRules(data, rules) {
     const byHost = new Map(hostnames.map((h, i) => [h, selectorLists[selectorListRefs[i]]]));
     for (const { host, hide = [], keep = [] } of rules) {
         if (!/^[a-z0-9.-]+\.[a-z]+$/.test(host) || !hide.length && !keep.length) throw new Error(`Invalid site rule: ${host}`);
+        // Hiding only: a compiled procedural or style action would start with '{'.
+        if ([...hide, ...keep].some(s => typeof s !== 'string' || !s || /[{}]/.test(s))) throw new Error(`Site rules may only hide elements: ${host}`);
         const add = [...hide.map(indexOf), ...keep.map(s => ~indexOf(s))];
         byHost.set(host, [...new Set([...(byHost.get(host)?.split(',').map(Number) ?? []), ...add])].join(','));
     }

@@ -16,4 +16,5 @@ test('a changed upstream format or a malformed rule stops the build',()=>{
     assert.throws(()=>mergeSiteRules({hostnames:[]},[]),/Upstream changed/);
     const d=()=>({selectors:[],selectorLists:[],hostnames:[],selectorListRefs:[]});
     assert.throws(()=>mergeSiteRules(d(),[{host:'*',hide:['.x']}]),/Invalid/);assert.throws(()=>mergeSiteRules(d(),[{host:'a.com'}]),/Invalid/);
+    assert.throws(()=>mergeSiteRules(d(),[{host:'a.com',hide:['{"selector":"a","action":["style","x"]}']}]),/only hide/);
 });

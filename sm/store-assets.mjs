@@ -18,7 +18,7 @@ const COPY = {
             ['Blocks ads and trackers', 'See at a glance that a site is protected, and switch how strict it is with one tap.'],
             ['Page broken? Fix it in the popup', 'Pause the site, check the page, then lower one level or report it.'],
             ['Every site under control', 'Find any site, set its filtering mode, or pause it for 10 minutes, an hour or the session.'],
-            ['Simple switches', 'Chinese-site rules, fewer annoyances, and automatic cookie-banner rejection.'],
+            ['Simple switches', 'Chinese-site rules, fewer annoyances, no cookie notices, no AI widgets.'],
             ['Every change can be undone', 'The last 10 setting changes are kept, and a failed import rolls back by itself.'],
         ],
     },
@@ -28,7 +28,7 @@ const COPY = {
             ['拦截广告与跟踪', '一眼看清网站是否受保护，点一下切换过滤强度。'],
             ['网页出问题？弹窗里就能排查', '暂停网站、看一眼网页，再降一档或直接反馈。'],
             ['每个网站都能单独设置', '查找任意网站，设置过滤模式，或暂停 10 分钟、1 小时、到关闭浏览器。'],
-            ['常用规则一键开关', '中文网站规则、减少骚扰、自动拒绝 Cookie 弹窗。'],
+            ['常用规则一键开关', '中文网站规则、减少骚扰、隐藏 Cookie 提示和 AI 内容。'],
             ['每次修改都能撤销', '保留最近 10 次设置修改，导入失败会自动回退。'],
         ],
     },
@@ -42,6 +42,7 @@ const port = server.address().port;
 async function captureUi(lang) {
     const context = await chromium.launchPersistentContext(path.join(tmpdir(), `sm-store-${lang}-${crypto.randomUUID()}`), {
         channel: 'chromium', headless: true, viewport: { width: 1160, height: 760 }, deviceScaleFactor: 2,
+        env: { ...process.env, LANGUAGE: lang === 'zh' ? 'zh_CN' : 'en_US' }, // Linux Chromium ignores --lang
         args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, '--host-resolver-rules=MAP *.example.com 127.0.0.1', '--no-proxy-server', `--lang=${lang === 'zh' ? 'zh-CN' : 'en-US'}`, '--force-device-scale-factor=2'],
     });
     const shots = {};
