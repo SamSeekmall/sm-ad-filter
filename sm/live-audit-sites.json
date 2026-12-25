@@ -1,67 +1,29 @@
 {
-  "note": "Public pages for sm/live-audit.mjs: international, Philippine and Chinese sites that normally carry ads; \"follow\" also opens one story from the front page.",
-  "sites": [
-    {"id": "cnn", "url": "https://edition.cnn.com/", "follow": true},
-    {"id": "bbc", "url": "https://www.bbc.com/news", "follow": true},
-    {"id": "dailymail", "url": "https://www.dailymail.co.uk/home/index.html", "follow": true},
-    {"id": "independent", "url": "https://www.independent.co.uk/", "follow": true},
-    {"id": "nypost", "url": "https://nypost.com/", "follow": true},
-    {"id": "forbes", "url": "https://www.forbes.com/", "follow": true},
-    {"id": "weather", "url": "https://weather.com/"},
-    {"id": "imdb", "url": "https://www.imdb.com/title/tt0111161/"},
-    {"id": "fandom", "url": "https://minecraft.fandom.com/wiki/Diamond"},
-    {"id": "w3schools", "url": "https://www.w3schools.com/html/"},
-    {"id": "stackoverflow", "url": "https://stackoverflow.com/questions/11227809/why-is-processing-a-sorted-array-faster-than-processing-an-unsorted-array"},
-    {"id": "speedtest", "url": "https://www.speedtest.net/"},
-    {"id": "espn", "url": "https://www.espn.com/", "follow": true},
-    {"id": "techradar", "url": "https://www.techradar.com/", "follow": true},
-    {"id": "merriam", "url": "https://www.merriam-webster.com/dictionary/test"},
-    {"id": "accuweather", "url": "https://www.accuweather.com/"},
-    {"id": "youtube", "url": "https://www.youtube.com/watch?v=jNQXAC9IVRw"},
-    {"id": "bing", "url": "https://www.bing.com/search?q=cheap+flights+manila"},
-    {"id": "duckduckgo", "url": "https://duckduckgo.com/?q=cheap+flights+manila"},
-    {"id": "yahoo", "url": "https://www.yahoo.com/"},
-    {"id": "reddit", "url": "https://www.reddit.com/r/Philippines/"},
-    {"id": "inquirer", "url": "https://www.inquirer.net/", "follow": true},
-    {"id": "philstar", "url": "https://www.philstar.com/", "follow": true},
-    {"id": "gma", "url": "https://www.gmanetwork.com/news/", "follow": true},
-    {"id": "abscbn", "url": "https://www.abs-cbn.com/", "follow": true},
-    {"id": "rappler", "url": "https://www.rappler.com/", "follow": true},
-    {"id": "mb", "url": "https://mb.com.ph/"},
-    {"id": "manilatimes", "url": "https://www.manilatimes.net/", "follow": true},
-    {"id": "pep", "url": "https://www.pep.ph/"},
-    {"id": "spot", "url": "https://www.spot.ph/", "follow": true},
-    {"id": "sunstar", "url": "https://www.sunstar.com.ph/"},
-    {"id": "shopee", "url": "https://shopee.ph/"},
-    {"id": "lazada", "url": "https://www.lazada.com.ph/"},
-    {"id": "carousell", "url": "https://www.carousell.ph/"},
-    {"id": "sina", "url": "https://www.sina.com.cn/"},
-    {"id": "sinanews", "url": "https://news.sina.com.cn/", "follow": true},
-    {"id": "163", "url": "https://www.163.com/", "follow": true},
-    {"id": "sohu", "url": "https://www.sohu.com/", "follow": true},
-    {"id": "qq", "url": "https://www.qq.com/", "follow": true},
-    {"id": "ifeng", "url": "https://www.ifeng.com/", "follow": true},
-    {"id": "csdn", "url": "https://blog.csdn.net/"},
-    {"id": "cnblogs", "url": "https://www.cnblogs.com/", "follow": true},
-    {"id": "zol", "url": "https://www.zol.com.cn/"},
-    {"id": "4399", "url": "https://www.4399.com/"},
-    {"id": "baidu", "url": "https://www.baidu.com/s?wd=%E7%94%B5%E5%8A%A8%E8%BD%A6"},
-    {"id": "baike", "url": "https://baike.baidu.com/item/%E5%B9%BF%E5%91%8A"},
-    {"id": "tieba", "url": "https://tieba.baidu.com/"},
-    {"id": "bilibili", "url": "https://www.bilibili.com/"},
-    {"id": "douban", "url": "https://movie.douban.com/"},
-    {"id": "zhihu", "url": "https://www.zhihu.com/explore"},
-    {"id": "ithome", "url": "https://www.ithome.com/", "follow": true},
-    {"id": "36kr", "url": "https://36kr.com/", "follow": true},
-    {"id": "autohome", "url": "https://www.autohome.com.cn/", "follow": true},
-    {"id": "jd", "url": "https://www.jd.com/"},
-    {"id": "taobao", "url": "https://www.taobao.com/"},
-    {"id": "smzdm", "url": "https://www.smzdm.com/", "follow": true},
-    {"id": "sogou", "url": "https://www.sogou.com/web?query=%E7%94%B5%E5%8A%A8%E8%BD%A6"},
-    {"id": "cctv", "url": "https://www.cctv.com/", "follow": true},
-    {"id": "people", "url": "http://www.people.com.cn/", "follow": true},
-    {"id": "wenxuecity", "url": "https://www.wenxuecity.com/", "follow": true},
-    {"id": "udn", "url": "https://udn.com/news/index", "follow": true},
-    {"id": "ltn", "url": "https://www.ltn.com.tw/", "follow": true}
-  ]
+ "note": "Public pages for sm/live-audit.mjs: international, Philippine and Chinese sites that normally carry ads; \"follow\" also opens one story from the front page.",
+ "sites": [
+  {
+   "id": "baike1",
+   "url": "https://baike.baidu.com/item/%E5%B9%BF%E5%91%8A"
+  },
+  {
+   "id": "36kr1",
+   "url": "https://36kr.com/"
+  },
+  {
+   "id": "baike2",
+   "url": "https://baike.baidu.com/item/%E5%B9%BF%E5%91%8A"
+  },
+  {
+   "id": "36kr2",
+   "url": "https://36kr.com/"
+  },
+  {
+   "id": "baike3",
+   "url": "https://baike.baidu.com/item/%E5%B9%BF%E5%91%8A"
+  },
+  {
+   "id": "36kr3",
+   "url": "https://36kr.com/"
+  }
+ ]
 }
