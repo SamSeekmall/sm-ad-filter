@@ -4,7 +4,7 @@
     { "host": "spot.ph", "hide": [".spot-ad", ".ads__title-text"], "why": "four blank 250 px ad boxes with an ADVERTISEMENT label" },
     { "host": "nypost.com", "hide": [".ad.ad--container"], "why": "blank ADVERTISEMENT boxes between stories" },
     { "host": "inquirer.net", "hide": ["#ng-ad-lbl"], "why": "ADVERTISEMENT label left on the front page" },
-    { "host": "manilatimes.net", "hide": [".mt-ad-container"], "why": "Advertisement labels between story paragraphs" },
+    { "host": "manilatimes.net", "hide": [".mt-ad-container", "[id^=\"div-gpt-ad-\"]"], "why": "Advertisement labels between story paragraphs and blank ad boxes" },
     { "host": "pep.ph", "hide": [".pep-ad"], "why": "blank ad boxes with an ADVERTISEMENT label" },
     { "host": "independent.co.uk", "hide": ["[id^=\"taboola-\"]"], "why": "blank Taboola boxes up to 3,300 px high in stories" },
     { "host": "espn.com", "hide": [".ad-banner-wrapper", ".ad-slot-incontent", ".ad-slot-incontent-strip", ".Ad.ad-slot"], "why": "blank banner row and sidebar ad boxes" },
