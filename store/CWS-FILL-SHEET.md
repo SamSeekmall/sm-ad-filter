@@ -1,9 +1,11 @@
-# Chrome 应用商店填写表(SM 净览 0.4.9)
+# Chrome 应用商店填写表(SM 净览 0.5.0)
 
 按开发者后台左侧栏目顺序填写。名称和简短说明来自扩展包本身(manifest),后台里不能改:
 英文 "SM Clean View",中文 "SM 净览"。
 
-素材目录:`C:\Users\Sam\OneDrive\Desktop\Local Workspace\work\sm-ad-filter\store\assets\`
+素材目录:`store/assets/`
+
+从 0.4.9 更新到 0.5.0:上传新包,换说明和截图即可;第 2、3 节不用改。
 
 ---
 

@@ -7,7 +7,7 @@
     { "host": "manilatimes.net", "hide": [".mt-ad-container"], "why": "Advertisement labels between story paragraphs" },
     { "host": "pep.ph", "hide": [".pep-ad"], "why": "blank ad boxes with an ADVERTISEMENT label" },
     { "host": "independent.co.uk", "hide": ["[id^=\"taboola-\"]"], "why": "blank Taboola boxes up to 3,300 px high in stories" },
-    { "host": "espn.com", "hide": [".ad-banner-wrapper", ".ad-slot-incontent", ".ad-slot-incontent-strip"], "why": "blank banner row and sidebar ad boxes" },
+    { "host": "espn.com", "hide": [".ad-banner-wrapper", ".ad-slot-incontent", ".ad-slot-incontent-strip", ".Ad.ad-slot"], "why": "blank banner row and sidebar ad boxes" },
     { "host": "163.com", "hide": [".mod_js_ad"], "why": "blank 125 px boxes labelled 广告 between sections" },
     { "host": "sina.com.cn", "hide": ["[id^=\"ad_\"]:has(> ins.sinaads)"], "why": "blank boxes in the left column of the front page" },
     { "host": "autohome.com.cn", "hide": ["[class*=\"style_clubadv__\"]"], "why": "row of car cards labelled 广告" }

@@ -108,3 +108,13 @@ Chromium 另有一次紧接 Edge 套件之后、空闲内存约 2 GB 时的运�
 弹窗延迟门禁：**豁免**。测试机在整个采样窗口持续繁忙（CPU 46–100%，空闲内存 1–2 GB），按测量规程不能采样。理由已写进 `RELEASE-RECEIPT.json`：0.4.8 到 0.4.9 没有改动 `popup.js`、`popup.html`、`worker.mjs`，`i18n.js` 只增加几条翻译词条，而 0.4.8（`423cb18`）已在空闲机器上两浏览器均 MET（交付目录附 `performance-gate-0.4.8-reference.json`）。
 
 发布：GitHub Release `v0.4.9`（安装包、商店包、源码包、SHA256SUMS），下载后校验通过。
+
+## 0.5.0 发布验收（2026-12-25）
+
+发布检查改在 GitHub Actions 的 Windows 机器上运行（`.github/workflows/sm-package.yml`）：安装包和商店包各在 Chromium 与 Edge 上跑浏览器测试 16 项、原生弹窗测试，另跑英文界面检查、界面性能测量、单元测试 43 项、`verify` 和可重复构建。只有全部通过才会生成草稿 Release。弹窗延迟门禁豁免：共享 CI 机器不是校准用的参考设备，且 `popup.js`、`popup.html`、`popup.css` 自 0.4.9 起没有改动。
+
+新增的浏览器测试：元素工具（这次先隐藏、以后都隐藏、管理）在真实网页上点击；两个新开关；Didomi、CookieYes、Complianz 拒绝按钮，以及“拒绝并订阅”不点击；下一步链接；邮件反馈。
+
+原地升级：同一浏览器配置从 0.4.9 商店包换到 0.5.0，设置逐项一致，临时暂停、已隐藏元素和页面脚本都保留。
+
+真实网站对比（`sm/live-audit.mjs`，GitHub Actions 的美国网络，公开页面只读，未登录、未播放、未下单）：62 个首页和约 30 个内文页。加规则后，Spot.ph、纽约邮报、Inquirer、ESPN 首页、网易首页、新浪、汽车之家的残留广告标签和空白框已不再出现。内文页的 ESPN、The Independent、马尼拉时报和 PEP 规则是最后加入的，按抓到的页面结构编写，没有再跑一轮。Merriam-Webster、Manila Bulletin、SunStar、Carousell 等返回验证页，不能比较。未测：登录后的页面、视频播放、菲律宾和中国本地网络下的广告。

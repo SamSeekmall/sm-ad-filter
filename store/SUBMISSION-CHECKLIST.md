@@ -8,19 +8,28 @@
 | --- | --- | --- |
 | 源代码公开方式 | 仓库 `SamSeekmall/sm-ad-filter` 已公开（2026-10-23）。 | 完成 |
 | 隐私政策网址 | https://samseekmall.github.io/sm-ad-filter/privacy.html （GitHub Pages，`gh-pages` 分支，由 `store/site/build-site.mjs` 生成）。 | 完成 |
-| 支持联系方式 | 邮箱 support@seekmall.ph（Google 群组，转发到 sam@；商店页、隐私政策、网站已改；扩展的反馈页从 0.4.9 之后的下一版起生效，0.4.9 包内仍是 sam@）；问题反馈另可用 GitHub Issues：https://github.com/SamSeekmall/sm-ad-filter/issues 。 | 完成 |
+| 支持联系方式 | 邮箱 support@seekmall.ph（Google 群组，转发到 sam@；商店页、隐私政策、网站已改；扩展的反馈页从 0.5.0 起生效，0.4.9 包内仍是 sam@）；问题反馈另可用 GitHub Issues：https://github.com/SamSeekmall/sm-ad-filter/issues 。 | 完成 |
 | 主页网址 | https://samseekmall.github.io/sm-ad-filter/ | 完成 |
 | Chrome 开发者账号 | sam@seekmall.ph 已注册（发布者 seekmall，已开两步验证，联系邮箱 support@seekmall.ph）。交易者验证未通过，暂按非交易者申报，以后可改回交易者重新验证。 | 完成 |
 | Chrome 商店提交 | 0.4.9 商店包（sha256 fdfdab0e…）2026-11-06 提交，2026-11-09 上架：https://chromewebstore.google.com/detail/sm-clean-view/liadfegfkenpoojbgagkllfehacogeco 。填写内容见 `CWS-FILL-SHEET.md`。 | 完成 |
+| Chrome 商店更新到 0.5.0 | 在开发者控制台上传新包并提交，步骤见下面第二节“更新 0.5.0”。 | 待办 |
 | Edge 合作伙伴中心账号 | 在 Microsoft Partner Center 注册 Edge 扩展开发者，免费，需要你本人完成。 | 待办 |
 
 以上链接已填入 `sm/release.json`，文案里的占位符已替换。
 
 ## 二、上传包
 
-**0.4.9 已就绪**：`sm-ad-filter-0.4.9-store.zip`，在 https://github.com/SamSeekmall/sm-ad-filter/releases/tag/v0.4.9 和 `outputs/sm-ad-filter-0.4.9/`。下面是以后每个版本的步骤。
+### 更新 0.5.0
 
-1. （已完成）`sm/release.json` 已填好。注意：商店包与 0.4.8 安装包不同（作者、链接、内部文档），提交商店前要把它当作新版本（0.4.9）走一遍完整门禁。
+1. 从 https://github.com/SamSeekmall/sm-ad-filter/releases/tag/v0.5.0 下载 `sm-ad-filter-0.5.0-store.zip`（不要解压）。
+2. 开发者控制台打开 SM Clean View → 软件包 → 上传新软件包。
+3. 商品详情：英文和中文的说明分别换成 `listing-en.md`、`listing-zh_CN.md` 的新正文，截图换成 `assets/` 里的新图。这一步可以以后再做，不影响更新。
+4. 隐私权规范不用改：权限和数据使用与 0.4.9 相同。
+5. 提交审核。通过后，已安装的用户会自动更新（需要 Chrome 128 或更新版本）。
+
+### 每个版本的步骤
+
+1. 改 `sm/release.json` 的版本号，把提交推到 `release/<版本号>` 分支。`sm-package.yml` 会在 Windows 上完成下面 2 到 4 步，并生成 GitHub 发布草稿。
 2. 干净 LF 克隆中运行 `node sm/build.mjs --store`，生成 `build/sm-ad-filter-store`（不含内部测试与发布笔记，只带隐私政策）。
 3. 对商店包跑同样的门禁：浏览器测试（Chromium、Edge）、原生弹窗、英文界面检查、`verify`。
 4. 把 `build/sm-ad-filter-store` 的内容打成 zip（`manifest.json` 在 zip 根目录）。
@@ -55,4 +64,4 @@ Firefox 构建（`--firefox`）还没有在任何 Firefox 里加载过。AMO 要
 ## 六、上架后
 
 - 商店版的扩展 ID 会和你现在本地加载的不同；设置可以在控制中心导出、再在商店版导入。
-- 以后每次发布：升版本号 → `package.ps1` 门禁 → `--store` 构建 → 上传新 zip。商店会自动更新已安装的用户。
+- 以后每次发布：升版本号 → 推 `release/<版本号>` 分支跑门禁和构建 → 上传新 zip。商店会自动更新已安装的用户。

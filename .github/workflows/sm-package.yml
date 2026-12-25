@@ -1,9 +1,10 @@
 name: SM release package
 # Runs the release gates of sm/package.ps1 on Windows (Chromium and Edge), repeats them for the store package,
-# and puts both zips on a DRAFT GitHub release. Publishing the draft and uploading to a store stay manual.
+# and puts both zips on a DRAFT GitHub release. Publishing the draft (which creates the tag) and uploading to a store stay manual.
+# Start it by pushing the finished commit to a release/<version> branch.
 on:
   push:
-    tags: ['v*']
+    branches: ['release/**']
 permissions:
   contents: write
 jobs:
@@ -37,7 +38,8 @@ jobs:
           node sm/i18n-test.mjs; if ($LASTEXITCODE) { throw 'English interface' }
       - name: Package with the release gates
         shell: powershell
-        run: .\sm\package.ps1 -OutputDirectory "$env:RUNNER_TEMP\release" -PreviousVersion '0.4.9 / 4f054b2' -PerformanceWaiver 'Shared CI machine: popup latency is calibrated for the reference device only. The popup script and markup are unchanged since 0.4.9.'
+        run: >-
+          .\sm\package.ps1 -OutputDirectory "$env:RUNNER_TEMP\release" -PreviousVersion '0.4.9 / 4f054b2' -PerformanceWaiver 'Shared CI machine: popup latency is calibrated for the reference device only. The popup script and markup are unchanged since 0.4.9.'
       - name: Store package, same suites
         shell: pwsh
         run: |
@@ -65,5 +67,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $files = Get-ChildItem "$env:RUNNER_TEMP\release" | Where-Object { $_.Name -match '\.zip$|^SHA256SUMS\.txt$|^RELEASE-RECEIPT\.json$' } | ForEach-Object FullName
-          gh release create $env:GITHUB_REF_NAME @files --draft --verify-tag --title "SM Clean View $env:GITHUB_REF_NAME" --notes 'Draft: checks passed, notes to be written before publishing.'
+          $tag = 'v' + (Get-Content sm/release.json -Raw | ConvertFrom-Json).productVersion
+          gh release create $tag @files --draft --target $env:GITHUB_SHA --title "SM Clean View $tag" --notes 'Draft: checks passed, notes to be written before publishing.'
           if ($LASTEXITCODE) { throw 'release' }
