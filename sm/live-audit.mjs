@@ -44,10 +44,12 @@ async function visit(context, site) {
             let cover = ''; for (let e = mid; e && e !== document.body; e = e.parentElement) if (getComputedStyle(e).position === 'fixed') { const r = e.getBoundingClientRect(); if (r.width * r.height > innerWidth * innerHeight * 0.25) cover = `${name(e)} "${(e.innerText ?? '').trim().replace(/\s+/g, ' ').slice(0, 60)}"`; }
             return { chars: document.body.innerText.length, title: document.title, head: document.body.innerText.slice(0, 1500), slots, labels, images, cover };
         });
+        // A story page usually carries more ads than the front page: remember one link to follow.
+        const story = site.follow ? await page.evaluate(() => { const base = location.hostname.split('.').slice(-2).join('.'); const a = [...document.links].find(a => a.hostname.endsWith(base) && a.innerText.trim().length > 24 && /\d{4}|[a-z]+-[a-z]+-[a-z]+/.test(a.pathname)); return a?.href.split('#')[0]; }) : undefined;
         const { head, ...rest } = seen;
         const shot = `${site.id}-${context.smLabel}.jpg`;
         await page.screenshot({ path: path.join(out, shot), type: 'jpeg', quality: 45 });
-        return { http: response?.status(), host: new URL(page.url()).hostname, challenge: CHALLENGE.test(`${seen.title} ${head}`), ...rest, scrollable, blocked, pageErrors, adHosts: Object.fromEntries(adOk) };
+        return { http: response?.status(), host: new URL(page.url()).hostname, challenge: CHALLENGE.test(`${seen.title} ${head}`), ...rest, story, scrollable, blocked, pageErrors, adHosts: Object.fromEntries(adOk) };
     } catch (error) { return { error: error.message.split('\n')[0] }; }
     finally { await page.close().catch(() => {}); }
 }
@@ -88,6 +90,7 @@ await Promise.all([1, 2].map(async () => {
             if (filtered.cover && !baseline.cover) flags.push('NEW_OVERLAY');
             if (/adblock|ad blocker|广告拦截|广告屏蔽|关闭.{0,6}拦截/i.test(filtered.cover)) flags.push('ANTI_ADBLOCK');
         }
+        if (baseline.story) queue.push({ id: `${site.id}-story`, url: baseline.story });
         const row = { id: site.id, url: site.url, flags, baseline, filtered };
         rows.push(row);
         console.log('AUDIT ' + JSON.stringify(row));

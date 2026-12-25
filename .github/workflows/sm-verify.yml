@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test sm/welcome.test.mjs sm/worker.test.mjs sm/updates.test.mjs sm/perf-stats.test.mjs
+      - run: node --test sm/welcome.test.mjs sm/worker.test.mjs sm/updates.test.mjs sm/perf-stats.test.mjs sm/site-rules.test.mjs
       - run: npm ci --prefix sm/build-tools --no-audit --no-fund
       - run: node sm/build.mjs
       - run: node sm/verify.mjs

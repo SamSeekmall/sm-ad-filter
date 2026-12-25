@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { mergeSiteRules } from './site-rules.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = new Set(process.argv.slice(2));
 const platform = args.has('--firefox') ? 'firefox' : args.has('--safari') ? 'safari' : 'chromium';
@@ -159,6 +160,12 @@ await patch('js/offscreen/fetch-list.js', '    const response = await fetch(url)
 await patch('js/offscreen/fetch-list.js', "import * as sfp", "const browser = self.browser || self.chrome;\nimport * as sfp");
 await patch('js/rw-dnr-editor.js',"        await (text.length !== 0\n            ? localWrite('userDnrRules', text)\n            : localRemove('userDnrRules')\n        );\n        const response = await sendMessage({ what: 'updateUserDnrRules' })","        const reply = await sendMessage({ what: 'sm:setUserDnrRules', text });\n        if ( reply?.ok !== true ) { throw new Error(reply?.error || '高级网络规则保存失败'); }\n        const response = reply.data;",'rule editor saves through the SM write queue');
 await patch('js/backup-restore.js',"    if ( dnrRules.length !== 0 ) {\n        await localWrite('userDnrRules', dnrRules.join('\\n'));\n    } else {\n        await localRemove('userDnrRules');\n    }\n    await sendMessage({ what: 'updateUserDnrRules' });","    const smReply = await sendMessage({ what: 'sm:setUserDnrRules', text: dnrRules.join('\\n') });\n    if ( smReply?.ok !== true ) { throw new Error(smReply?.error || '高级网络规则保存失败'); }",'upstream restore writes advanced rules through the SM write queue');
+// SM's own page fixes (sm/site-rules.json) join EasyList's per-site hiding rules, so modes, pauses and "no filtering" apply to them too.
+const siteRules = JSON.parse(await readFile(path.join(root,'sm/site-rules.json'),'utf8')).rules;
+{
+    const file = path.join(out,'rulesets/scripting/specific/easylist.json');
+    await writeFile(file, JSON.stringify(mergeSiteRules(JSON.parse(await readFile(file,'utf8')), siteRules)));
+}
 for (const dir of await readdir(path.join(out,'_locales'))) {
     const file = path.join(out,'_locales',dir,'messages.json');
     const zh = dir.startsWith('zh'), brand = zh ? 'SM 净览' : 'SM Clean View';
@@ -186,7 +193,7 @@ if (platform === 'safari') execFileSync(process.execPath,[path.join(root,'sm/saf
 await writeFile(path.join(out,'sm/BUNDLE.json'),JSON.stringify({tool:`esbuild ${esbuildVersion}`,inputModules:Object.keys(bundled.metafile.inputs).length,outputs:bundled.metafile.outputs},null,2));
 let localCommit = process.env.SM_LOCAL_COMMIT || 'source-archive';
 if (!process.env.SM_LOCAL_COMMIT) try { localCommit = execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim(); } catch { }
-await writeFile(path.join(out,'SM-BUILD.json'),JSON.stringify({...release,...(platformOverlay && {platform,[`${platform}Overlay`]:platformOverlay}),localCommit,license:'GPL-3.0-or-later',upstream:'https://github.com/uBlockOrigin/uBOL-home',upstreamTree:upstream,toolchain,upstreamSeams:contract,modifications:'sm/ overlay; engine version separation; imported-list refresh recovery; localized branding and owned feedback; advanced-rule edits routed through the SM write queue'},null,2)+'\n');
+await writeFile(path.join(out,'SM-BUILD.json'),JSON.stringify({...release,...(platformOverlay && {platform,[`${platform}Overlay`]:platformOverlay}),localCommit,license:'GPL-3.0-or-later',upstream:'https://github.com/uBlockOrigin/uBOL-home',upstreamTree:upstream,toolchain,siteRules:siteRules.length,upstreamSeams:contract,modifications:'sm/ overlay; engine version separation; imported-list refresh recovery; localized branding and owned feedback; advanced-rule edits routed through the SM write queue'},null,2)+'\n');
 // Internal notes (QA, release, feature tracking) are for local trial packages only; a store package carries the privacy policy.
 for (const file of store ? ['PRIVACY-SM.md'] : ['README-SM.md','QA-SM.md','PRIVACY-SM.md','RELEASE-SM.md','FEATURES-SM.md']) await cp(path.join(root,file),path.join(out,file));
 // The privacy policy names the support contact and the source address of this build.
