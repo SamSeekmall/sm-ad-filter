@@ -30,6 +30,7 @@ async function send(what, data={}) {
 const date = time => time ? new Date(time).toLocaleString() : '尚无成功记录';
 const RECOMMENDED = ['chn-0','easylist','easyprivacy'];
 const ANNOYANCES = ['annoyances-overlays','annoyances-notifications','annoyances-social'];
+const AI_RULES = ['annoyances-ai','stevoisiak-ai'];
 const MODE_HINTS = ['本站不过滤。','轻度只拦截网络请求。','标准同时隐藏广告位（推荐）。','强力隐藏范围更广，偶尔影响网页。'];
 const pauseText = p => p.until ? `${new Date(p.until).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})} 自动恢复` : '关闭浏览器后恢复';
 function list(target, lines) { target.replaceChildren(...lines.map(text => {const li=document.createElement('li');li.textContent=text;return li;})); }
@@ -58,6 +59,7 @@ function actionState() {
     const rulesOn=RECOMMENDED.every(id=>current.enabledRulesets.includes(id));
     $('#recommended').disabled=rulesOn;$('#recommendedRow').hidden=rulesOn;
     $('#sendReport').hidden=!current.release.repository;$('#sendReport').disabled=!$('#report').value;
+    $('#mailReport').hidden=!/^[^\s@/]+@[^\s@/]+$/.test(current.release.supportContact||'');$('#mailReport').disabled=!$('#report').value;
     $('#copyReport').disabled=$('#downloadReport').disabled=!$('#report').value;
     $('#undo').disabled=historyCount===0;
     $('#updateLists').disabled=listCount===0;
@@ -83,7 +85,7 @@ function on(id, fn) { $(id).addEventListener('click',event=>run(event.currentTar
 function host() { return hostname($('#site').value); }
 // Overlapping refreshes (two quick switch changes) can answer out of order; only the newest one may paint.
 let refreshTicket = 0;
-const switchWanted = { '#chineseSwitch': () => current.enabledRulesets.includes('chn-0'), '#annoyancesSwitch': () => ANNOYANCES.every(id => current.enabledRulesets.includes(id)) };
+const switchWanted = { '#chineseSwitch': () => current.enabledRulesets.includes('chn-0'), '#annoyancesSwitch': () => ANNOYANCES.every(id => current.enabledRulesets.includes(id)), '#hideCookiesSwitch': () => current.enabledRulesets.includes('annoyances-cookies'), '#aiSwitch': () => AI_RULES.every(id => current.enabledRulesets.includes(id)) };
 function paintSwitches() { for (const [id, wanted] of Object.entries(switchWanted)) if ($(id).getAttribute('aria-busy') !== 'true') $(id).checked = wanted(); }
 async function refresh() {
     const ticket = ++refreshTicket;
@@ -114,7 +116,7 @@ async function refresh() {
     $('#syncEnabled').checked=current.syncEnabled;
     $('#ruleVersion').textContent=`SM ${current.release.productVersion} · 扩展升级版本 ${chrome.runtime.getManifest().version} · 内置规则/引擎 ${current.release.engineVersion}`;
     const repo=current.release.repository;
-    $('#sendHint').textContent=`复制报告后发给${current.release.supportContact||'向你提供本扩展的人'}。${repo?'有 GitHub 账号也可以直接在 GitHub 提交。':''}`;
+    $('#sendHint').textContent=`复制报告后发给${current.release.supportContact||'向你提供本扩展的人'}。${repo?'也可以用邮件或 GitHub 提交。':''}`;
     $('#releases').hidden=!repo; if(repo) $('#releases').href=`${repo}/releases`;
     if(current.release.source){$('#sourceLink').href=current.release.source;$('#sourceLink').textContent='源码';}
     // Business contact and optional sponsor page come from sm/release.json; an empty value hides the link.
@@ -296,7 +298,7 @@ for(const b of document.querySelectorAll('#modeSeg button')){
     b.addEventListener('keydown',event=>{const all=[...document.querySelectorAll('#modeSeg button')].filter(x=>!x.disabled),i=all.indexOf(b),step={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[event.key];if(!step||i<0)return;event.preventDefault();all[(i+step+all.length)%all.length].focus();});
 }
 // Rule-group switches: a failed change puts the switch back to what the browser actually has.
-for(const [id,preset] of [['#chineseSwitch','chinese'],['#annoyancesSwitch','annoyances']])$(id).onchange=event=>run(event.currentTarget,async()=>{try{await send('sm:preset',{preset,enabled:$(id).checked});await refresh();$(id).checked=switchWanted[id]();}catch(error){await refresh().catch(()=>{});$(id).checked=switchWanted[id]();throw error;}});
+for(const [id,preset] of [['#chineseSwitch','chinese'],['#annoyancesSwitch','annoyances'],['#hideCookiesSwitch','cookies'],['#aiSwitch','ai']])$(id).onchange=event=>run(event.currentTarget,async()=>{try{await send('sm:preset',{preset,enabled:$(id).checked});await refresh();$(id).checked=switchWanted[id]();}catch(error){await refresh().catch(()=>{});$(id).checked=switchWanted[id]();throw error;}});
 on('#pause10',async()=>{await send('sm:pause',{hostname:host(),duration:'10m'});await refresh();});
 on('#pause1h',async()=>{await send('sm:pause',{hostname:host(),duration:'1h'});await refresh();});
 on('#pauseSession',async()=>{await send('sm:pause',{hostname:host(),duration:'session'});await refresh();});
@@ -335,6 +337,8 @@ on('#syncDelete',async()=>{if(!armed($('#syncDelete'),'再点一次确认删除�
 on('#generateReport',async()=>{await refresh();$('#report').value=tr(reportText({site:current.hostname,version:current.release.productVersion,engine:current.release.engineVersion,mode:current.level,rulesets:current.enabledRulesets.length,permissions:current.hasAccess,kind:$('#issueKind').value,description:$('#description').value}));$('#reportBlock').hidden=false;actionState();});
 on('#copyReport',async()=>{if(!$('#report').value)throw new Error('请先生成报告');await navigator.clipboard.writeText($('#report').value);});
 on('#downloadReport',async()=>{if(!$('#report').value)throw new Error('请先生成报告');download('sm-jinglan-report.txt',$('#report').value,'text/plain');});
+// Opens the user's own mail program with the reviewed report; nothing is sent until they press send there.
+on('#mailReport',async()=>{if(!$('#report').value)throw new Error('请先生成并检查报告');const a=document.createElement('a');a.href=`mailto:${current.release.supportContact}?subject=${encodeURIComponent(tr(`[SM 净览] ${$('#issueKind').value}`))}&body=${encodeURIComponent($('#report').value.slice(0,1500))}`;a.click();});
 on('#sendReport',async()=>{const repo=current.release.repository;if(!repo)throw new Error('尚未配置提交渠道，请复制报告');if(!$('#report').value)throw new Error('请先生成并检查报告');const url=new URL(`${repo}/issues/new`);url.searchParams.set('title',`[SM 净览] ${$('#issueKind').value}`);url.searchParams.set('body',$('#report').value);await chrome.tabs.create({url:url.href});});
 const params=new URLSearchParams(location.search);if(params.get('site'))$('#site').value=params.get('site');if(params.get('issue')==='broken')$('#issueKind').value='网页功能异常';
 $('#pickImport').onclick=()=>$('#import').click();

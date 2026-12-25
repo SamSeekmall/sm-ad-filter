@@ -1,6 +1,6 @@
 # SM 净览 隐私政策 / SM Clean View Privacy Policy
 
-生效日期 / Effective: 2026-10-23 · 适用版本 / Applies to: 0.4.8 及以后 / and later
+生效日期 / Effective: 2026-12-25 · 适用版本 / Applies to: 0.5.0 及以后 / and later
 
 [中文](#中文) · [English](#english)
 
@@ -33,7 +33,8 @@ SM 净览（下称"本扩展"）是基于 uBlock Origin Lite 的广告与跟踪�
 
 - **订阅更新**：内置规则随扩展本身更新。如果你自己导入了订阅，本扩展会向该订阅的提供方下载规则文件；提供方能看到你的 IP 地址，这与访问任何网站相同。
 - **可选的浏览器同步**（默认关闭）：只有你开启并点击"上传"时，设置才会写入你的浏览器账号（Google 或 Microsoft）的同步存储，受该浏览器提供方隐私政策约束。同步内容不含操作历史、Cookie 记录或浏览历史，但设置本身可能包含域名。
-- **反馈**：生成的反馈报告只包含你填写的网站域名、扩展版本和保护状态，不含网址路径、账号或浏览记录。报告由你复制发送，或由你确认后打开 GitHub 提交页面；我们不会自动发送。
+- **反馈**：生成的反馈报告只包含你填写的网站域名、扩展版本和保护状态，不含网址路径、账号或浏览记录。报告由你复制发送，或由你点击后在你自己的邮件程序或 GitHub 页面里打开；我们不会自动发送。
+- **外部链接**：控制中心里的"学 AI、用 Kai、企业定制"是普通网页链接，只有你点击时才会打开。网址只带 `from=cleanview`，表示从本扩展点入，不含任何个人信息。
 
 ### 权限用途
 
@@ -88,7 +89,8 @@ You can clear the operation records under Control center → Backup and undo. Un
 
 - **Subscription updates**: built-in rules update with the extension itself. If you imported a subscription, the extension downloads its rule files from that provider, who can see your IP address as with any website.
 - **Optional browser sync** (off by default): only when you turn it on and click "Upload" are settings written to your browser account's sync storage (Google or Microsoft), under that provider's privacy policy. Sync never includes the change history, cookie records or browsing history, but settings may contain domain names.
-- **Feedback**: a report only contains the site domain you entered, the extension version and the protection state, never URL paths, accounts or browsing history. You copy and send it yourself, or confirm opening the GitHub form; nothing is sent automatically.
+- **Feedback**: a report only contains the site domain you entered, the extension version and the protection state, never URL paths, accounts or browsing history. You copy and send it yourself, or click to open it in your own mail program or on GitHub; nothing is sent automatically.
+- **Outside links**: "Learn AI", "Use Kai" and "AI for your business" in the control center are ordinary web links that open only when you click them. Their address carries only `from=cleanview`, meaning the click came from this extension, and no personal information.
 
 ### Why each permission is needed
 

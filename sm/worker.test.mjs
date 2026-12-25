@@ -348,6 +348,10 @@ test('rule groups can be switched on and off without touching the base lists',as
     assert.equal(enabled.includes('chn-0'),false);assert.ok(enabled.includes('easylist')&&enabled.includes('easyprivacy'),'base lists stay');
     assert.equal((await send({what:'sm:preset',preset:'annoyances',enabled:false})).ok,true);assert.equal(enabled.some(id=>id.startsWith('annoyances')),false);
     const history=(await send({what:'sm:history'})).data.map(h=>h.label);assert.ok(history.includes('关闭中文网站规则')&&history.includes('关闭减少骚扰'));
+    for(const [preset,ids] of [['cookies',['annoyances-cookies']],['ai',['annoyances-ai','stevoisiak-ai']]]){
+        assert.equal((await send({what:'sm:preset',preset})).ok,true);assert.ok(ids.every(id=>enabled.includes(id)),preset);
+        assert.equal((await send({what:'sm:preset',preset,enabled:false})).ok,true);assert.equal(ids.some(id=>enabled.includes(id)),false,preset);
+    }
     assert.equal((await send({what:'sm:preset',preset:'recommended',enabled:false})).ok,false,'first-run groups are add-only');
     assert.equal((await send({what:'sm:undo'})).ok,true);
 });

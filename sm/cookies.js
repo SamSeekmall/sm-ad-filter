@@ -4,6 +4,9 @@
     const adapters = [
         {provider:'OneTrust',container:'#onetrust-banner-sdk',button:'#onetrust-reject-all-handler'},
         {provider:'Cookiebot',container:'#CybotCookiebotDialog',button:'#CybotCookiebotDialogBodyButtonDecline'},
+        {provider:'Didomi',container:'#didomi-notice, #didomi-popup',button:'#didomi-notice-disagree-button'},
+        {provider:'CookieYes',container:'.cky-consent-container',button:'.cky-btn-reject'},
+        {provider:'Complianz',container:'.cmplz-cookiebanner',button:'.cmplz-deny'},
     ];
     const attempted = new Set();
     let busy = false;
@@ -18,7 +21,7 @@
                 const button = box?.querySelector(a.button);
                 if (!visible(box) || !visible(button) || button.disabled || button.tagName !== 'BUTTON') continue;
                 const text = (button.textContent || button.getAttribute('aria-label') || '').trim();
-                if (!/reject|decline|deny|拒绝|全部拒絕|拒絕全部/i.test(text) || /accept|allow all|接受|同意全部/i.test(text)) continue;
+                if (!/reject|decline|deny|disagree|refuse|without accepting|拒绝|全部拒絕|拒絕全部/i.test(text) || /^(accept|agree|allow)|accept all|allow all|subscri|purchase|\bpay\b|接受|同意全部/i.test(text)) continue;
                 const permission = await chrome.runtime.sendMessage({what:'sm:cookieAllowed'});
                 if (!permission?.ok || permission.data !== true) { observer.disconnect(); return; }
                 if (!button.isConnected || !visible(button)) continue;

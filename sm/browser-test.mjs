@@ -17,6 +17,9 @@ const server=createServer((req,res)=>{
     if(req.url.startsWith('/ad.js')){adRequests++;res.end('AD_FIXTURE');return;}
     if(req.url.startsWith('/list.txt')){res.writeHead(failList?503:200,{'Content-Type':'text/plain'});res.end(failList?'unavailable':'! Title: SM fixture\n! Expires: 1 day\n||fixture-ad.example^\nlocalhost##.sponsor');return;}
     res.setHeader('Content-Type','text/html');
+    const cmp={'/cmp/didomi':'<div id="didomi-notice"><button id="didomi-notice-disagree-button">Continue without accepting</button></div>','/cmp/cookieyes':'<div class="cky-consent-container"><button class="cky-btn cky-btn-reject">Reject All</button></div>','/cmp/complianz':'<div class="cmplz-cookiebanner"><button class="cmplz-btn cmplz-deny">Deny</button></div>','/cmp/paywall':'<div class="cky-consent-container"><button class="cky-btn cky-btn-reject">Reject and subscribe</button></div>'}[req.url];
+    if(cmp){res.end(`<!doctype html><title>Consent fixture</title><h1>Content</h1>${cmp}<script>const b=document.querySelector('button');b.onclick=()=>{window.rejected=true;b.parentElement.remove()};</script>`);return;}
+    if(req.url==='/tools'){res.end('<!doctype html><title>Element tools fixture</title><h1>Content</h1><div class="sm-qa-tool-target-4f20" style="width:300px;height:120px">Sponsor</div>');return;}
     const label=req.url.includes('unsafe')?'Accept all':'Reject all';
     res.end(`<!doctype html><title>SM regression fixture</title><h1>Normal content</h1><div class="sm-qa-hidden-target-7c91">Sponsor</div><form id="form"><label>Search <input id="sm-qa-search-7c91" required></label><button>Submit</button></form><p id="result"></p><div id="onetrust-banner-sdk"><button id="onetrust-reject-all-handler">${label}</button></div><script>document.querySelector('#form').onsubmit=e=>{e.preventDefault();document.querySelector('#result').textContent=document.querySelector('#sm-qa-search-7c91').value};document.querySelector('#onetrust-reject-all-handler').onclick=()=>{window.rejected=true;document.querySelector('#onetrust-banner-sdk').remove()};</script>`);
 });
@@ -74,6 +77,9 @@ try{
         await slowly(async()=>assert.equal((await sm('sm:status')).enabledRulesets.includes('annoyances-overlays'),true));
         await page.locator('#annoyancesSwitch').uncheck();
         await slowly(async()=>assert.equal((await sm('sm:status')).enabledRulesets.includes('annoyances-overlays'),false));
+        for(const [box,list] of [['#hideCookiesSwitch','annoyances-cookies'],['#aiSwitch','stevoisiak-ai']])for(const on of [true,false]){
+            await page.locator(box).setChecked(on);await slowly(async()=>assert.equal((await sm('sm:status')).enabledRulesets.includes(list),on));
+        }
         await page.goto(`chrome-extension://${id}/welcome.html?site=localhost`);await page.locator('#siteStatus').filter({hasText:'localhost'}).waitFor();
         await page.locator('#checkSite').click();await page.locator('#siteStatus').filter({hasText:'localhost'}).waitFor();
         await page.locator('#modeSeg button[data-level="1"]').click();
@@ -110,6 +116,8 @@ try{
         await sm('sm:cookieToggle',{enabled:true});await fixture.bringToFront();await fixture.goto(`http://localhost:${port}/cookie`);await fixture.locator('#onetrust-banner-sdk').waitFor({state:'detached'});
         await eventually(async()=>assert.match((await sm('sm:status',{hostname:'localhost'})).cookies.result,/已点击|已消失/));
         await fixture.bringToFront();await fixture.goto(`http://localhost:${port}/unsafe`);await fixture.waitForTimeout(1200);assert.equal(await fixture.evaluate(()=>window.rejected===true),false);
+        for(const provider of ['didomi','cookieyes','complianz']){await fixture.goto(`http://localhost:${port}/cmp/${provider}`);await fixture.waitForFunction(()=>window.rejected===true,null,{timeout:10000});}
+        await fixture.goto(`http://localhost:${port}/cmp/paywall`);await fixture.waitForTimeout(1200);assert.equal(await fixture.evaluate(()=>window.rejected===true),false,'a reject button that leads to a payment is left alone');
         await reloadAction(()=>sm('sm:setMode',{hostname:'localhost',level:0}));await eventually(async()=>{await fixture.bringToFront();await fixture.goto(`http://localhost:${port}/cookie-disabled`);});await fixture.waitForTimeout(1200);
         assert.equal(await fixture.locator('#onetrust-banner-sdk').count(),1);await reloadAction(()=>sm('sm:setMode',{hostname:'localhost',level:2}));
     });
@@ -178,6 +186,31 @@ try{
         await page.locator('#refresh').click();await page.locator('#notice').filter({hasText:'上次导入被中断'}).waitFor();
         await page.locator('#ackNotice').click();await page.locator('#notice').filter({hasText:'上次导入被中断'}).waitFor({state:'detached'});
         await page.screenshot({path:path.join(qa,'05-control-first-use.png'),fullPage:true});
+    });
+    await scenario('Element tools hide once, hide always and list saved elements on a real page',async()=>{
+        // The same script lists as the popup buttons (sm/popup.js TOOLS); the popup itself closes before the page is clicked.
+        const tools=Object.fromEntries([...(await readFile(path.join(root,'sm/popup.js'),'utf8')).matchAll(/(zap|pick|unpick):(\[[^\]]+\])/g)].map(([,k,v])=>[k,JSON.parse(v.replaceAll("'",'"'))]));
+        const target=fixture.locator('.sm-qa-tool-target-4f20');
+        const start=async(tool,frame)=>{await fixture.bringToFront();await page.evaluate(async({files,port})=>{const tab=(await chrome.tabs.query({})).find(t=>t.url?.startsWith(`http://localhost:${port}/`));await chrome.scripting.executeScript({files,target:{tabId:tab.id}});},{files:tools[tool],port});
+            await eventually(async()=>assert.ok(fixture.frames().some(f=>f.url().endsWith(frame)),`${frame} opened`));await fixture.waitForTimeout(700);return fixture.frames().find(f=>f.url().endsWith(frame));};
+        await fixture.goto(`http://localhost:${port}/tools`);const spot=async()=>{const b=await target.boundingBox();return [b.x+20,b.y+b.height/2];};
+        await start('zap','/zapper-ui.html');let at=await spot();await fixture.mouse.move(...at);await fixture.waitForTimeout(200);await fixture.mouse.click(...at);
+        await eventually(async()=>assert.equal(await target.count(),0));
+        await fixture.reload();assert.equal(await target.isVisible(),true,'hide-once ends with a refresh');
+        const picker=await start('pick','/picker-ui.html');at=await spot();await fixture.mouse.move(...at);await fixture.waitForTimeout(200);await fixture.mouse.click(...at);await fixture.waitForTimeout(500);await picker.locator('#create').click();
+        await eventually(async()=>assert.equal(await target.isVisible(),false));
+        await fixture.reload();await eventually(async()=>assert.equal(await target.isVisible(),false,'hide-always survives a refresh'));
+        await start('unpick','/unpicker-ui.html');
+        await sm('sm:undo');await fixture.reload();await eventually(async()=>assert.equal(await target.isVisible(),true));
+    });
+    await scenario('Next-step links and e-mail feedback',async()=>{
+        await page.goto(`chrome-extension://${id}/welcome.html#about`);await page.locator('#nextPanel').waitFor();
+        for(const area of ['.sideNext','#nextPanel'])assert.deepEqual(await page.locator(`${area} a`).evaluateAll(a=>a.map(x=>x.href)),['https://learn.seekmall.net/ai?from=cleanview','https://aia.seekmall.tech/?from=cleanview','https://consult.seekmall.tech/?from=cleanview']);
+        await page.goto(`chrome-extension://${id}/welcome.html?site=example.com&issue=broken#feedback`);await page.locator('#siteStatus').filter({hasText:'example.com'}).waitFor({state:'attached'});
+        await page.evaluate(()=>{HTMLAnchorElement.prototype.click=function(){window.smMail=this.href;};});
+        await page.locator('#generateReport').click();await page.locator('#mailReport').click();
+        const mail=await eventually(async()=>{const v=await page.evaluate(()=>window.smMail);assert.ok(v);return v;});
+        assert.ok(mail.startsWith('mailto:support@seekmall.ph?subject='));assert.match(decodeURIComponent(mail),/example\.com/);
     });
     await scenario('Popup and owned feedback entry',async()=>{
         await page.goto(`chrome-extension://${id}/sm/popup.html`);await page.locator('#center').waitFor();await page.screenshot({path:path.join(qa,'03-popup.png')});

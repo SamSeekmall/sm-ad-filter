@@ -9,7 +9,8 @@ export function hostname(value) {
     let url;
     try { url = new URL(value.includes('://') ? value : `https://${value}`); } catch { throw new Error('网站地址无效'); }
     if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || !url.hostname || ['all-urls','*'].includes(url.hostname)) throw new Error('仅支持 HTTP / HTTPS 网站');
-    if (/[^A-Za-z0-9.-[]:]/.test(url.hostname)) throw new Error('网站地址无效');
+    // Chrome turns "not a host" into "not%20a%20host" instead of rejecting it.
+    if (/[%\s]/.test(url.hostname)) throw new Error('网站地址无效');
     return url.hostname.toLowerCase();
 }
 export function related(a, b) { return a === b || a.endsWith(`.${b}`) || b.endsWith(`.${a}`); }

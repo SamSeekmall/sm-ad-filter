@@ -18,6 +18,10 @@ main{padding:32px 36px 48px;min-width:0}
 .page>h1{font-size:28px;line-height:1.25;letter-spacing:-.02em;margin:0 0 20px}
 h2{font-size:18px;line-height:1.35;margin:0 0 10px}
 p{margin:10px 0;max-width:36em}
+.sideNext{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:18px;padding:12px 12px 0;border-top:1px solid var(--sm-line);font-size:14px}
+.sideNext a{color:var(--sm-muted);text-decoration:none;padding:3px 0}
+.sideNext a:hover{color:var(--sm-brand);text-decoration:underline}
+.nextList a{font-weight:650;margin-right:8px}
 .panel{background:var(--sm-surface);border:1px solid var(--sm-line);border-radius:var(--sm-radius-l);padding:22px 24px;margin-bottom:18px}
 .panel>:first-child{margin-top:0}.panel>:last-child{margin-bottom:0}
 .muted,footer{font-size:14px;color:var(--sm-muted)}

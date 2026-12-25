@@ -204,12 +204,14 @@ export function createController(engine, ready, parseDnr, options = {}) {
         }
         case 'sm:resume': await pauses.resume(host, true); return true;
         case 'sm:preset': {
-            // 'recommended' and 'quiet' only ever add (first-run buttons); 'chinese' and 'annoyances' are the switches on the rules page.
+            // 'recommended' and 'quiet' only ever add (first-run buttons); the others are the switches on the rules page.
             const presets = {
                 recommended: { ids: ['chn-0', 'easylist', 'easyprivacy'], on: '启用推荐规则' },
                 quiet: { ids: ['chn-0', 'easylist', 'easyprivacy', 'annoyances-overlays', 'annoyances-notifications', 'annoyances-social'], on: '启用推荐规则' },
                 chinese: { ids: ['chn-0'], on: '启用中文网站规则', off: '关闭中文网站规则' },
                 annoyances: { ids: ['annoyances-overlays', 'annoyances-notifications', 'annoyances-social'], on: '启用减少骚扰', off: '关闭减少骚扰' },
+                cookies: { ids: ['annoyances-cookies'], on: '启用隐藏 Cookie 提示', off: '关闭隐藏 Cookie 提示' },
+                ai: { ids: ['annoyances-ai', 'stevoisiak-ai'], on: '启用隐藏 AI 内容', off: '关闭隐藏 AI 内容' },
             };
             const preset = presets[r.preset];
             if (!preset) throw new Error('未知配置');
@@ -344,7 +346,7 @@ export function createController(engine, ready, parseDnr, options = {}) {
                 if (r.what === 'sm:cookieAllowed') return allowed;
                 if (!allowed) return false;
                 const cookies = await read('sm.cookies', {});
-                if (!['OneTrust', 'Cookiebot'].includes(r.provider)) return false;
+                if (!['OneTrust', 'Cookiebot', 'Didomi', 'CookieYes', 'Complianz'].includes(r.provider)) return false;
                 cookies[host] = { provider: r.provider, result: r.closed === true ? '拒绝按钮已点击，提示已消失；未验证服务端同意记录' : '已点击拒绝按钮，提示仍存在', time: Date.now() };
                 const entries = Object.entries(cookies).sort((a, b) => b[1].time - a[1].time).slice(0, 100);
                 await write('sm.cookies', Object.fromEntries(entries)); return true;

@@ -1,5 +1,5 @@
 {
-  "_note": "Links used only by the GitHub Pages site. Next-step links live here (one place); build-site.mjs appends ?from=<from>.",
+  "_note": "Links used by the GitHub Pages site and the control center (sm/build.mjs). Next-step links live here (one place); both append ?from=<from>.",
   "chromeStoreUrl": "https://chromewebstore.google.com/detail/sm-clean-view/liadfegfkenpoojbgagkllfehacogeco",
   "from": "cleanview",
   "links": [

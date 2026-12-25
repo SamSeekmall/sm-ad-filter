@@ -75,7 +75,13 @@ popup = popup.replace(/\{\{([a-z-]+)\}\}/g,(_,name)=>{
 });
 await writeFile(path.join(out,'sm/popup.html'),popup);
 await cp(path.join(root,'sm/icons/LICENSE.txt'),path.join(out,'sm/TABLER-LICENSE.txt'));
-await cp(path.join(root,'sm/welcome.html'),path.join(out,'welcome.html'));
+// Next-step links come from the same file as the website, so an address changes in one place.
+const nextSteps = JSON.parse(await readFile(path.join(root,'store/site/site-links.json'),'utf8'));
+const escapeHtml = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const nextLink = l => { const url = new URL(l.url); if (url.protocol !== 'https:') throw new Error(`next-step link must be https: ${l.url}`); url.searchParams.set('from', nextSteps.from); return `<a href="${escapeHtml(url.href)}" target="_blank" rel="noopener">${escapeHtml(l.zh[0])}</a>`; };
+const welcomePage = (await readFile(path.join(root,'sm/welcome.html'),'utf8')).replace('{{next-links}}',() => nextSteps.links.map(nextLink).join('')).replace('{{next-list}}',() => nextSteps.links.map(l => `<li>${nextLink(l)}<span class="muted">${escapeHtml(l.zh[1])}</span></li>`).join(''));
+if (welcomePage.includes('{{')) throw new Error('welcome.html has an unfilled placeholder');
+await writeFile(path.join(out,'welcome.html'),welcomePage);
 // SM brand everywhere the browser shows the extension: toolbar (on/off), extension page, upstream page logos.
 for (const name of await readdir(path.join(root,'sm/brand'))) if (/^icon_\d+(_off)?\.png$/.test(name)) await cp(path.join(root,'sm/brand',name),path.join(out,'img',name));
 await cp(path.join(root,'sm/brand/mark.svg'),path.join(out,'img/ublock.svg'));
