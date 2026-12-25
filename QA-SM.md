@@ -111,7 +111,7 @@ Chromium 另有一次紧接 Edge 套件之后、空闲内存约 2 GB 时的运�
 
 ## 0.5.0 发布验收（2026-12-25）
 
-发布检查改在 GitHub Actions 的 Windows 机器上运行（`.github/workflows/sm-package.yml`）：安装包和商店包各在 Chromium 与 Edge 上跑浏览器测试 16 项、原生弹窗测试，另跑英文界面检查、界面性能测量、单元测试 43 项、`verify` 和可重复构建。只有全部通过才会生成草稿 Release。弹窗延迟门禁豁免：共享 CI 机器不是校准用的参考设备，且 `popup.js`、`popup.html`、`popup.css` 自 0.4.9 起没有改动。
+发布检查改在 GitHub Actions 的 Windows 机器上运行（`.github/workflows/sm-package.yml`）：安装包和商店包各在 Chromium 与 Edge 上跑浏览器测试 16 项、原生弹窗测试，另跑英文界面检查、界面性能测量、单元测试 43 项、`verify` 和可重复构建。只有全部通过才会保存安装包和商店包。弹窗延迟门禁豁免：共享 CI 机器不是校准用的参考设备，且 `popup.js`、`popup.html`、`popup.css` 自 0.4.9 起没有改动。
 
 新增的浏览器测试：元素工具（这次先隐藏、以后都隐藏、管理）在真实网页上点击；两个新开关；Didomi、CookieYes、Complianz 拒绝按钮，以及“拒绝并订阅”不点击；下一步链接；邮件反馈。
 
