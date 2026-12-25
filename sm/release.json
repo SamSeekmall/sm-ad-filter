@@ -1,8 +1,8 @@
 {
-  "productVersion": "0.4.9",
-  "extensionVersion": "2026.1023.1",
-  "engineVersion": "2026.1012.1545",
-  "upstreamCommit": "009467dd2299791ebb2267b2cc99c1114a4b00f4",
+  "productVersion": "0.5.0",
+  "extensionVersion": "2026.1225.1",
+  "engineVersion": "2026.1223.54",
+  "upstreamCommit": "1fa52935f7f2c05f6940652bbd65f665275aab63",
   "publisher": "SeekMall",
   "homepage": "https://samseekmall.github.io/sm-ad-filter/",
   "privacyPolicy": "https://samseekmall.github.io/sm-ad-filter/privacy.html",
